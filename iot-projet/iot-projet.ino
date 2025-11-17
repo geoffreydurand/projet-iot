@@ -1,9 +1,58 @@
-void setup() {
-  // put your setup code here, to run once:
+#include "WiFi.h"
 
+void setup() {
+  Serial.begin(115200); // initialisation du moniteur serie
+  
+  // configuration du mode WiFi
+  WiFi.mode(WIFI_STA); // mode Station (necessaire pour scanner)
+  WiFi.disconnect(); // assurer qu'on n'est connecte a rien
+  delay(100);
+  
+  Serial.println("Setup termine. Pret a scanner.");
 }
 
 void loop() {
-  // put your main code here, to run repeatedly:
+  Serial.println("Lancement du scan WiFi...");
+  
+  // WiFi.scanNetworks() lance le scan.
+  // 'true' signifie un scan asynchrone (non-bloquant), 
+  
+  int n = WiFi.scanNetworks(); // retourne le nombre de reseaux trouves
 
+  Serial.println("Scan termine.");
+  
+  if (n == 0) {
+    Serial.println("Aucun reseau trouve.");
+  } else {
+    Serial.print(n);
+    Serial.println(" reseaux trouves :");
+    
+    // Boucle sur les resultats du scan
+    for (int i = 0; i < n; ++i) {
+      Serial.print("  ");
+      Serial.print(i + 1);
+      Serial.print(": ");
+      
+      // 1. SSID (Nom du reseau)
+      Serial.print(WiFi.SSID(i));
+      
+      // 3. RSSI (Force du signal)
+      Serial.print(" (");
+      Serial.print(WiFi.RSSI(i));
+      Serial.print(" dBm) ");
+      
+      // 2. BSSID (Adresse MAC)
+      Serial.print("BSSID: ");
+      Serial.print(WiFi.BSSIDstr(i));
+      
+      // 4. Canal
+      Serial.print(" Canal: ");
+      Serial.println(WiFi.channel(i));
+    }
+  }
+  
+  Serial.println("\n--------------------------------\n");
+
+  // attend 10 secondes avant le prochain scan
+  delay(10000); 
 }
