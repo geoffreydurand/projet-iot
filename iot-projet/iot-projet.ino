@@ -16,7 +16,6 @@ void loop() {
   
   // WiFi.scanNetworks() lance le scan.
   // 'true' signifie un scan asynchrone (non-bloquant), 
-  
   int n = WiFi.scanNetworks(); // retourne le nombre de reseaux trouves
 
   Serial.println("Scan termine.");
@@ -25,13 +24,26 @@ void loop() {
     Serial.println("Aucun reseau trouve.");
   } else {
     Serial.print(n);
-    Serial.println(" reseaux trouves :");
+    Serial.println(" reseaux trouves (avant filtrage):");
     
-    // Boucle sur les resultats du scan
+    // boucle sur les resultats du scan
     for (int i = 0; i < n; ++i) {
-      Serial.print("  ");
-      Serial.print(i + 1);
-      Serial.print(": ");
+      
+      // on recupere l'adresse mac BSSID brute (tableau de 6 octets)
+      uint8_t* bssid = WiFi.BSSID(i); 
+
+      // --- LE FILTRE (base sur la MAC) ---
+      //
+      // on verifie le 2eme bit (0x02) du premier octet (bssid[0])
+      // si ce bit est a 1 ( (bssid[0] & 0x02) != 0 ), 
+      // c'est une adresse "Locale Admin" (LAA) -> un mobile.
+      //
+      if ((bssid[0] & 0x02) != 0) {
+        continue; // on ignore ce reseau (c'est un mobile)
+      }
+      
+      // si on arrive ici, c'est une adresse "Universelle" (UAA) -> fixe.
+      Serial.print("  [OK] ");
       
       // 1. SSID (Nom du reseau)
       Serial.print(WiFi.SSID(i));
@@ -52,7 +64,5 @@ void loop() {
   }
   
   Serial.println("\n--------------------------------\n");
-
-  // attend 10 secondes avant le prochain scan
   delay(10000); 
 }
